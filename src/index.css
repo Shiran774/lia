@@ -19,3 +19,70 @@ body {
     opacity: 1;
   }
 }
+
+@keyframes float3d {
+  0%,
+  100% {
+    transform: translateY(0) rotateY(-10deg) rotateX(4deg);
+  }
+  50% {
+    transform: translateY(-8px) rotateY(10deg) rotateX(-2deg);
+  }
+}
+
+@keyframes glow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sparkle-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes badge-bounce {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(8deg);
+  }
+}
+
+.char3d-stage {
+  perspective: 800px;
+}
+
+.char3d-orb {
+  animation-name: float3d;
+  animation-duration: 3.2s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  transform-style: preserve-3d;
+}
+
+.char3d-glow {
+  animation: glow-spin 6s linear infinite;
+}
+
+.char3d-sparkle {
+  animation-name: sparkle-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.char3d-badge {
+  animation: badge-bounce 1.6s ease-in-out infinite;
+}

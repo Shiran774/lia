@@ -1,5 +1,6 @@
-import type { Character } from '../types'
+import type { Character, Outfit } from '../types'
 import { RARITY_LABELS } from '../data/characters'
+import { seededFraction } from '../utils/hash'
 
 const RARITY_RING: Record<Character['rarity'], string> = {
   common: 'ring-slate-300',
@@ -8,14 +9,22 @@ const RARITY_RING: Record<Character['rarity'], string> = {
   legendary: 'ring-amber-400',
 }
 
+const RARITY_GLOW: Record<Character['rarity'], string> = {
+  common: '',
+  rare: '',
+  epic: 'conic-gradient(from 0deg, #e879f9, #c084fc, #e879f9)',
+  legendary: 'conic-gradient(from 0deg, #fbbf24, #f472b6, #fbbf24)',
+}
+
 interface Props {
   character: Character
   unlocked: boolean
   starsNeeded: number
+  equippedOutfit?: Outfit
   onClick?: () => void
 }
 
-export default function CharacterCard({ character, unlocked, starsNeeded, onClick }: Props) {
+export default function CharacterCard({ character, unlocked, starsNeeded, equippedOutfit, onClick }: Props) {
   if (!unlocked) {
     return (
       <div className="aspect-square rounded-2xl bg-slate-200 flex flex-col items-center justify-center gap-1 text-slate-400 shadow-inner">
@@ -25,16 +34,56 @@ export default function CharacterCard({ character, unlocked, starsNeeded, onClic
     )
   }
 
+  const seed = seededFraction(character.id)
+  const isFlashy = character.rarity === 'epic' || character.rarity === 'legendary'
+  const sparkles = isFlashy
+    ? Array.from({ length: 4 }).map((_, i) => {
+        const s = seededFraction(character.id + i)
+        return { left: `${10 + s * 80}%`, top: `${10 + ((s * 7) % 1) * 80}%`, delay: `${s * 2}s` }
+      })
+    : []
+
   return (
     <button
       onClick={onClick}
-      className={`aspect-square rounded-2xl bg-gradient-to-br ${character.gradient} flex flex-col items-center justify-center gap-1 shadow-lg ring-4 ${RARITY_RING[character.rarity]} active:scale-95 transition text-white p-2`}
+      className="char3d-stage relative aspect-square active:scale-95 transition"
     >
-      <span className="text-4xl drop-shadow">{character.emoji}</span>
-      <span className="text-xs font-extrabold text-center leading-tight drop-shadow">{character.name}</span>
-      <span className="text-[10px] font-semibold bg-black/20 rounded-full px-2 py-0.5">
-        {RARITY_LABELS[character.rarity]}
-      </span>
+      {isFlashy && (
+        <div
+          className="char3d-glow absolute -inset-1 rounded-full opacity-70 blur-sm"
+          style={{ background: RARITY_GLOW[character.rarity] }}
+        />
+      )}
+
+      <div
+        className={`char3d-orb relative w-full h-full rounded-2xl bg-gradient-to-br ${character.gradient} shadow-xl ring-4 ${RARITY_RING[character.rarity]} flex flex-col items-center justify-center gap-1 text-white overflow-hidden`}
+        style={{ animationDelay: `${-seed * 3.2}s` }}
+      >
+        <div className="absolute top-1 inset-x-4 h-1/3 rounded-full bg-white/30 blur-md pointer-events-none" />
+        <span className="text-4xl drop-shadow relative z-10">{character.emoji}</span>
+        <span className="text-xs font-extrabold text-center leading-tight drop-shadow relative z-10">
+          {character.name}
+        </span>
+        <span className="text-[10px] font-semibold bg-black/20 rounded-full px-2 py-0.5 relative z-10">
+          {RARITY_LABELS[character.rarity]}
+        </span>
+      </div>
+
+      {sparkles.map((s, i) => (
+        <span
+          key={i}
+          className="char3d-sparkle absolute text-sm pointer-events-none"
+          style={{ left: s.left, top: s.top, animationDelay: s.delay, animationDuration: '1.8s' }}
+        >
+          ✨
+        </span>
+      ))}
+
+      {equippedOutfit && (
+        <span className="char3d-badge absolute -top-2 -right-2 text-xl bg-white rounded-full p-1 shadow">
+          {equippedOutfit.icon}
+        </span>
+      )}
     </button>
   )
 }

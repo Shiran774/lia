@@ -1,14 +1,23 @@
-import type { Character } from '../types'
+import type { Character, Outfit } from '../types'
 import { RARITY_LABELS } from '../data/characters'
 
+type Reveal = { kind: 'character'; character: Character } | { kind: 'outfit'; outfit: Outfit }
+
 interface Props {
-  character: Character
+  reveal: Reveal
   onClose: () => void
 }
 
 const CONFETTI = ['🎉', '✨', '🎊', '⭐', '💫']
 
-export default function UnlockModal({ character, onClose }: Props) {
+export default function UnlockModal({ reveal, onClose }: Props) {
+  const gradient = reveal.kind === 'character' ? reveal.character.gradient : 'from-violet-500 to-fuchsia-500'
+  const emoji = reveal.kind === 'character' ? reveal.character.emoji : reveal.outfit.icon
+  const name = reveal.kind === 'character' ? reveal.character.name : reveal.outfit.name
+  const subtitle =
+    reveal.kind === 'character' ? reveal.character.title : 'תלבושת חדשה מחכה להלביש על הדמויות שלך!'
+  const heading = reveal.kind === 'character' ? 'דמות חדשה נפתחה!' : 'תלבושת חדשה נפתחה!'
+
   return (
     <div className="fixed inset-0 bg-black/60 flex items-center justify-center px-4 z-[100]">
       <div className="relative">
@@ -29,15 +38,17 @@ export default function UnlockModal({ character, onClose }: Props) {
         </div>
 
         <div
-          className={`relative bg-gradient-to-br ${character.gradient} rounded-3xl p-8 max-w-sm w-full text-center text-white shadow-2xl animate-[pop_0.4s_ease-out]`}
+          className={`relative bg-gradient-to-br ${gradient} rounded-3xl p-8 max-w-sm w-full text-center text-white shadow-2xl animate-[pop_0.4s_ease-out]`}
         >
-          <p className="uppercase tracking-wide text-sm font-bold opacity-90">דמות חדשה נפתחה!</p>
-          <div className="text-8xl my-4">{character.emoji}</div>
-          <h2 className="text-3xl font-extrabold">{character.name}</h2>
-          <p className="opacity-90 mt-1">{character.title}</p>
-          <span className="inline-block mt-3 text-xs font-bold bg-black/20 rounded-full px-3 py-1">
-            {RARITY_LABELS[character.rarity]}
-          </span>
+          <p className="uppercase tracking-wide text-sm font-bold opacity-90">{heading}</p>
+          <div className="text-8xl my-4">{emoji}</div>
+          <h2 className="text-3xl font-extrabold">{name}</h2>
+          <p className="opacity-90 mt-1">{subtitle}</p>
+          {reveal.kind === 'character' && (
+            <span className="inline-block mt-3 text-xs font-bold bg-black/20 rounded-full px-3 py-1">
+              {RARITY_LABELS[reveal.character.rarity]}
+            </span>
+          )}
           <button
             onClick={onClose}
             className="block w-full mt-6 rounded-2xl py-3 font-extrabold bg-white text-slate-800 active:scale-95 transition"

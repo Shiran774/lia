@@ -12,6 +12,8 @@ type Action =
   | { type: 'REMOVE_TASK'; taskId: string }
   | { type: 'TOGGLE_TASK'; taskId: string; kidId: string }
   | { type: 'ACK_CELEBRATION'; kidId: string; upTo: number }
+  | { type: 'ACK_OUTFIT_CELEBRATION'; kidId: string; upTo: number }
+  | { type: 'EQUIP_OUTFIT'; kidId: string; characterId: string; outfitId: string | null }
 
 function uid(): string {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
@@ -30,6 +32,8 @@ function reducer(state: AppState, action: Action): AppState {
         characterSet: action.characterSet,
         totalStars: 0,
         celebratedUpTo: 0,
+        outfitCelebratedUpTo: 0,
+        equippedOutfits: {},
         createdAt: now,
       }
       const seededTasks = DEFAULT_TASKS_BY_AGE[action.ageGroup].map((t) => ({
@@ -101,6 +105,27 @@ function reducer(state: AppState, action: Action): AppState {
       return {
         ...state,
         kids: state.kids.map((k) => (k.id === action.kidId ? { ...k, celebratedUpTo: action.upTo } : k)),
+      }
+    }
+    case 'ACK_OUTFIT_CELEBRATION': {
+      return {
+        ...state,
+        kids: state.kids.map((k) => (k.id === action.kidId ? { ...k, outfitCelebratedUpTo: action.upTo } : k)),
+      }
+    }
+    case 'EQUIP_OUTFIT': {
+      return {
+        ...state,
+        kids: state.kids.map((k) => {
+          if (k.id !== action.kidId) return k
+          const equippedOutfits = { ...k.equippedOutfits }
+          if (action.outfitId === null) {
+            delete equippedOutfits[action.characterId]
+          } else {
+            equippedOutfits[action.characterId] = action.outfitId
+          }
+          return { ...k, equippedOutfits }
+        }),
       }
     }
     default:

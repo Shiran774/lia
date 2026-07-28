@@ -6,6 +6,15 @@ export type Rarity = 'common' | 'rare' | 'epic' | 'legendary'
 
 export type TaskCategory = 'daily' | 'chore'
 
+export type OutfitPosition = 'head' | 'back' | 'body'
+
+export interface Outfit {
+  id: string
+  name: string
+  icon: string
+  position: OutfitPosition
+}
+
 export interface Kid {
   id: string
   name: string
@@ -14,6 +23,8 @@ export interface Kid {
   characterSet: CharacterSet
   totalStars: number
   celebratedUpTo: number
+  outfitCelebratedUpTo: number
+  equippedOutfits: Record<string, string>
   createdAt: string
 }
 

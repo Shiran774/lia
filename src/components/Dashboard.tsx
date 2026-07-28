@@ -7,6 +7,7 @@ import AddTaskForm from './AddTaskForm'
 import CharacterGallery from './CharacterGallery'
 import UnlockModal from './UnlockModal'
 import { poolForKid } from '../data/characters'
+import { OUTFITS, unlockedOutfitCount } from '../data/outfits'
 
 type Tab = 'tasks' | 'characters'
 
@@ -34,6 +35,12 @@ export default function Dashboard() {
   const unlockedCount = kid ? Math.floor(kid.totalStars / 10) : 0
   const pendingCharacter =
     kid && unlockedCount > kid.celebratedUpTo && unlockedCount <= pool.length ? pool[unlockedCount - 1] : null
+
+  const unlockedOutfits = kid ? unlockedOutfitCount(kid.totalStars) : 0
+  const pendingOutfit =
+    kid && !pendingCharacter && unlockedOutfits > kid.outfitCelebratedUpTo && unlockedOutfits <= OUTFITS.length
+      ? OUTFITS[unlockedOutfits - 1]
+      : null
 
   if (!kid) return null
 
@@ -137,8 +144,14 @@ export default function Dashboard() {
 
       {pendingCharacter && (
         <UnlockModal
-          character={pendingCharacter}
+          reveal={{ kind: 'character', character: pendingCharacter }}
           onClose={() => dispatch({ type: 'ACK_CELEBRATION', kidId: kid.id, upTo: unlockedCount })}
+        />
+      )}
+      {pendingOutfit && (
+        <UnlockModal
+          reveal={{ kind: 'outfit', outfit: pendingOutfit }}
+          onClose={() => dispatch({ type: 'ACK_OUTFIT_CELEBRATION', kidId: kid.id, upTo: unlockedOutfits })}
         />
       )}
     </div>
