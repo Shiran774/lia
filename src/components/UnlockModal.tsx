@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Character, Outfit } from '../types'
 import { RARITY_LABELS } from '../data/characters'
 
@@ -11,8 +12,10 @@ interface Props {
 const CONFETTI = ['🎉', '✨', '🎊', '⭐', '💫']
 
 export default function UnlockModal({ reveal, onClose }: Props) {
+  const [imgFailed, setImgFailed] = useState(false)
   const gradient = reveal.kind === 'character' ? reveal.character.gradient : 'from-violet-500 to-fuchsia-500'
   const emoji = reveal.kind === 'character' ? reveal.character.emoji : reveal.outfit.icon
+  const imageUrl = reveal.kind === 'character' ? reveal.character.imageUrl : undefined
   const name = reveal.kind === 'character' ? reveal.character.name : reveal.outfit.name
   const subtitle =
     reveal.kind === 'character' ? reveal.character.title : 'תלבושת חדשה מחכה להלביש על הדמויות שלך!'
@@ -41,7 +44,16 @@ export default function UnlockModal({ reveal, onClose }: Props) {
           className={`relative bg-gradient-to-br ${gradient} rounded-3xl p-8 max-w-sm w-full text-center text-white shadow-2xl animate-[pop_0.4s_ease-out]`}
         >
           <p className="uppercase tracking-wide text-sm font-bold opacity-90">{heading}</p>
-          <div className="text-8xl my-4">{emoji}</div>
+          {imageUrl && !imgFailed ? (
+            <img
+              src={imageUrl}
+              alt={name}
+              onError={() => setImgFailed(true)}
+              className="w-48 h-48 object-contain mx-auto my-4 drop-shadow-xl"
+            />
+          ) : (
+            <div className="text-8xl my-4">{emoji}</div>
+          )}
           <h2 className="text-3xl font-extrabold">{name}</h2>
           <p className="opacity-90 mt-1">{subtitle}</p>
           {reveal.kind === 'character' && (

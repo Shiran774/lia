@@ -50,6 +50,7 @@ export interface Character {
   title: string
   emoji: string
   gradient: string
+  imageUrl?: string
   rarity: Rarity
   sets: CharacterSet[]
   ageGroups: AgeGroup[]

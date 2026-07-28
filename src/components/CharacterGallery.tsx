@@ -75,8 +75,21 @@ export default function CharacterGallery({ kid }: Props) {
             className={`bg-gradient-to-br ${selectedCharacter.gradient} rounded-3xl p-8 max-w-xs w-full text-center text-white shadow-2xl`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="text-7xl mb-3 relative inline-block">
-              {selectedCharacter.emoji}
+            <div className="mb-3 relative inline-block">
+              {selectedCharacter.imageUrl ? (
+                <img
+                  src={selectedCharacter.imageUrl}
+                  alt={selectedCharacter.name}
+                  className="w-40 h-40 object-contain mx-auto drop-shadow-lg"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none'
+                    e.currentTarget.nextElementSibling?.classList.remove('hidden')
+                  }}
+                />
+              ) : null}
+              <span className={`text-7xl ${selectedCharacter.imageUrl ? 'hidden' : ''}`}>
+                {selectedCharacter.emoji}
+              </span>
               {equippedOutfitId && (
                 <span className="absolute -top-2 -right-4 text-3xl">
                   {OUTFITS.find((o) => o.id === equippedOutfitId)?.icon}
